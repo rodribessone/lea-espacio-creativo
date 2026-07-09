@@ -1,0 +1,16 @@
+# Config local de herramientas
+.claude/
+.vscode/
+.idea/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporales / logs
+scratchpad/
+*.log
+
+# Dependencias (por si a futuro)
+node_modules/

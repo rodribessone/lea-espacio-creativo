@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Panel · LEA Espacio Creativo</title>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Outfit:wght@300;400;500;600&family=Marck+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a href="index.html" class="brand">
+      <div class="mark"><img src="assets/logo.png" alt="LEA Espacio Creativo"></div>
+      <div><b>LEA</b><small>Panel de trabajos</small></div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Ver el sitio →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- LOGIN -->
+<div id="loginView" class="login-wrap" style="display:none">
+  <div class="card">
+    <h1 class="serif" style="font-size:24px;margin-bottom:6px">Hola, Lore 👋</h1>
+    <p class="muted" style="margin-bottom:20px">Ingresá para cargar tus trabajos.</p>
+    <div id="loginAlert"></div>
+    <form id="loginForm">
+      <div class="field">
+        <label>Email</label>
+        <input class="input" type="email" id="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input class="input" type="password" id="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-sun" type="submit" id="loginBtn" style="width:100%;justify-content:center">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- PANEL -->
+<div id="panelView" class="admin-shell" style="display:none">
+  <div class="admin-head">
+    <h1>Mis trabajos</h1>
+    <button class="btn btn-ghost" id="logoutBtn">Salir</button>
+  </div>
+
+  <div id="panelAlert"></div>
+
+  <!-- SUBIR -->
+  <div class="card" style="margin-bottom:24px">
+    <h3 class="serif" style="font-size:19px;margin-bottom:16px">Subir un trabajo nuevo</h3>
+    <form id="uploadForm">
+      <div class="dropzone" id="dropzone">
+        <div id="dzText">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin:0 auto 8px"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+          Tocá para elegir una foto o arrastrala acá
+        </div>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label>Título (opcional)</label>
+        <input class="input" type="text" id="titleInput" placeholder="Ej: Remera personalizada para cumpleaños">
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <select id="categoryInput">
+          <option value="remeras">Remeras</option>
+          <option value="gorras">Gorras</option>
+          <option value="tazas">Tazas</option>
+          <option value="ceramicos">Cerámicos</option>
+          <option value="otros">Otros</option>
+        </select>
+      </div>
+      <label class="checkbox" style="margin-bottom:18px">
+        <input type="checkbox" id="carouselInput">
+        Mostrar esta foto en el carrusel de la portada
+      </label>
+      <button class="btn btn-sun" type="submit" id="uploadBtn" style="width:100%;justify-content:center">Subir trabajo</button>
+    </form>
+  </div>
+
+  <!-- LISTA -->
+  <div class="card">
+    <h3 class="serif" style="font-size:19px;margin-bottom:4px">Trabajos cargados</h3>
+    <p class="muted" style="margin-bottom:16px">La ⭐ marca si aparece en el carrusel. Tocá la papelera para borrar.</p>
+    <div class="admin-grid" id="adminGrid"></div>
+  </div>
+</div>
+
+<!-- EDITAR TRABAJO -->
+<div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:120;align-items:center;justify-content:center;padding:20px">
+  <div class="card" style="max-width:420px;width:100%">
+    <h3 class="serif" style="font-size:19px;margin-bottom:16px">Editar trabajo</h3>
+    <div class="field">
+      <label>Título</label>
+      <input class="input" type="text" id="editTitle" placeholder="Sin título">
+    </div>
+    <div class="field">
+      <label>Categoría</label>
+      <select id="editCategory"></select>
+    </div>
+    <label class="checkbox" style="margin:2px 0 18px">
+      <input type="checkbox" id="editCarousel">
+      Mostrar en el carrusel de la portada
+    </label>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" type="button" id="editCancel">Cancelar</button>
+      <button class="btn btn-sun" type="button" id="editSave">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- NO CONFIGURADO -->
+<div id="setupView" class="login-wrap" style="display:none">
+  <div class="card">
+    <h1 class="serif" style="font-size:22px;margin-bottom:10px">Falta conectar Supabase</h1>
+    <p class="muted">El panel necesita las claves de Supabase para guardar las fotos. Abrí <b>js/config.js</b> y completá <b>SUPABASE_URL</b> y <b>SUPABASE_ANON_KEY</b>. Está todo explicado en el <b>README</b>.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

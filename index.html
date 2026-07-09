@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEA Espacio Creativo — Sublimado &amp; DTF</title>
+<meta name="description" content="Sublimado y DTF personalizado: remeras, gorras, tazas y cerámicos hechos a mano con tu diseño. De un lienzo en blanco a tu diseño.">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<meta name="theme-color" content="#0c0b0a">
+<!-- Compartir en redes (Open Graph). Al publicar, cambiá las URLs por la absoluta, ej: https://tudominio.com/assets/og-image.png -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="LEA Espacio Creativo — Sublimado & DTF">
+<meta property="og:description" content="Remeras, gorras, tazas y cerámicos hechos a mano con tu diseño. Probá cómo queda antes de pedirlo.">
+<meta property="og:image" content="assets/og-image.png">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600&family=Marck+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- INTRO -->
+<div class="intro" id="intro">
+  <div class="intro-inner">
+    <img class="intro-mark" src="assets/logo.png" alt="LEA Espacio Creativo">
+    <div class="intro-line"></div>
+  </div>
+</div>
+
+<nav>
+  <div class="wrap nav-in">
+    <a href="#top" class="brand">
+      <div class="mark"><img src="assets/logo.png" alt="LEA Espacio Creativo"></div>
+      <div><b>LEA</b><small>Espacio Creativo</small></div>
+    </a>
+    <div class="nav-links">
+      <a href="#probador">Probador</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#pasos">Cómo funciona</a>
+      <a href="#probador" class="nav-wa">Pedir ahora</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="hero-carousel" id="heroCarousel"></div>
+  <div class="hero-veil"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-content">
+      <div class="eyebrow">Sublimado &amp; DTF personalizado</div>
+      <h1 class="hero-h">De un lienzo en blanco<br>a <em>tu diseño.</em></h1>
+      <p class="hero-sub">Remeras, gorras, tazas y cerámicos hechos a mano, con la imagen que vos quieras. Probá cómo queda antes de pedirlo.</p>
+      <div class="hero-cta">
+        <a href="#probador" class="btn btn-sun">Probá tu diseño →</a>
+        <a href="#catalogo" class="btn btn-ghost">Ver catálogo</a>
+      </div>
+      <div class="hero-badges">
+        <span class="hbadge"><span class="dot"></span> Diseños únicos</span>
+        <span class="hbadge"><span class="dot"></span> Hecho a mano</span>
+      </div>
+    </div>
+  </div>
+  <a class="hero-scroll" href="#probador" aria-label="Bajar">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+  </a>
+</header>
+
+<!-- VISUALIZADOR -->
+<section id="probador" class="sec-pad">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">El probador</div>
+      <h2>Imaginalo antes de pedirlo</h2>
+      <p>Elegí el producto, el color y un diseño. Cuando te guste, el pedido se arma solo y se envía por WhatsApp para coordinar.</p>
+    </div>
+
+    <div class="viz reveal">
+      <div class="viz-stage">
+        <div class="viz-canvas" id="canvas"></div>
+      </div>
+
+      <div class="viz-controls">
+        <div>
+          <div class="ctl-label">1 · Producto</div>
+          <div class="chips" id="prodChips">
+            <button class="chip active" data-prod="remera">Remera</button>
+            <button class="chip" data-prod="gorra">Gorra</button>
+            <button class="chip" data-prod="taza">Taza</button>
+            <button class="chip" data-prod="magica">Mágicos</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="ctl-label">2 · Modelo</div>
+          <div class="chips" id="modelRow"></div>
+        </div>
+
+        <div>
+          <div class="ctl-label">3 · Color</div>
+          <div class="swatches" id="colorRow"></div>
+        </div>
+
+        <div>
+          <div class="ctl-label">4 · Diseño</div>
+          <div class="designs" id="designRow"></div>
+          <input type="file" id="fileIn" accept="image/*" hidden>
+          <div class="ctl-group" id="placeGroup" hidden>
+            <div class="ctl-sublabel">Posición en la taza</div>
+            <div class="chips" id="placeRow">
+              <button class="chip active" data-place="spot">Centrado</button>
+              <button class="chip" data-place="wrap">Toda la taza</button>
+            </div>
+          </div>
+          <div class="ctl-group" id="shapeGroup" hidden>
+            <div class="ctl-sublabel">Tu foto</div>
+            <div class="shape-thumbs" id="shapeRow">
+              <button class="sthumb full active" data-shape="full" type="button">
+                <img alt=""><span>Entera</span>
+              </button>
+              <button class="sthumb circle" data-shape="circle" type="button">
+                <img alt=""><span>Círculo</span>
+              </button>
+              <button class="sthumb heart" data-shape="heart" type="button">
+                <img alt=""><span>Corazón</span>
+              </button>
+            </div>
+            <div class="mask-zoom" id="maskZoomRow" hidden>
+              <button type="button" id="maskZoomOut" aria-label="Alejar">−</button>
+              <input type="range" id="maskZoom" min="1" max="3" step="0.02" value="1">
+              <button type="button" id="maskZoomIn" aria-label="Acercar">+</button>
+            </div>
+            <div class="mask-hint" id="maskHint" hidden>👆 Arrastrá la foto sobre la taza para acomodarla</div>
+          </div>
+          <div class="ctl-sub" id="sizeRow">
+            <label class="ctl-mini">Tamaño <input type="range" id="sizeIn" min="0.25" max="1.05" step="0.02" value="1"></label>
+          </div>
+          <div class="ctl-sub" id="textBlock">
+            <input type="text" id="textIn" class="text-in" placeholder="Agregá un texto (nombre, frase)…" maxlength="42">
+            <div class="text-tools" id="textTools" hidden>
+              <div class="chips" id="textPosRow">
+                <button class="chip active" data-pos="bottom">Abajo</button>
+                <button class="chip" data-pos="center">Centro</button>
+                <button class="chip" data-pos="top">Arriba</button>
+              </div>
+              <div class="text-style">
+                <div class="tfonts" id="textFontRow">
+                  <button class="fbtn active" data-font="script" style="font-family:'Marck Script',cursive">Aa</button>
+                  <button class="fbtn" data-font="serif" style="font-family:'Fraunces',serif">Aa</button>
+                  <button class="fbtn" data-font="sans" style="font-family:'Outfit',sans-serif">Aa</button>
+                </div>
+                <div class="tcolors" id="textColorRow">
+                  <span class="tc active" style="background:#1a1303" data-col="#1a1303"></span>
+                  <span class="tc" style="background:#c0392b" data-col="#c0392b"></span>
+                  <span class="tc" style="background:#2e5e9e" data-col="#2e5e9e"></span>
+                  <span class="tc" style="background:#e7b248" data-col="#e7b248"></span>
+                  <span class="tc" style="background:#f4efe3" data-col="#f4efe3"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-card">
+          <div class="oc-top">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            Así le llega el pedido a LEA
+          </div>
+          <div class="msg" id="orderMsg"></div>
+          <a class="btn wa-btn" id="waBtn" href="#">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-1.6-.8-2.6-1.4-3.7-3.2-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.3 5.2 4.6 1.9.8 2.7.9 3.6.8.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3z"/><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.8.9.9-2.8-.2-.3A8 8 0 1 1 12 20z"/></svg>
+            Pedir por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATÁLOGO -->
+<section id="catalogo" class="sec-pad">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Trabajos de LEA</div>
+      <h2>Catálogo</h2>
+      <p>Algunas de las piezas que ya hicimos. Cada una arrancó como una idea y terminó hecha a mano.</p>
+    </div>
+
+    <div class="cat-filters reveal" id="catFilters"></div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<!-- PASOS -->
+<section id="pasos" class="sec-pad">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Fácil y sin vueltas</div>
+      <h2>Cómo funciona</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="num">01</div>
+        <h3>Elegís y visualizás</h3>
+        <p>Armás tu producto en el probador y ves cómo queda al instante.</p>
+      </div>
+      <div class="step reveal">
+        <div class="num">02</div>
+        <h3>Confirmás por WhatsApp</h3>
+        <p>Te respondemos con el precio final, ajustamos detalles y aprobás el arte.</p>
+      </div>
+      <div class="step reveal">
+        <div class="num">03</div>
+        <h3>Lo hacemos a mano</h3>
+        <p>Producimos tu pedido y coordinamos entrega o envío. Listo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSER -->
+<section class="closer">
+  <div class="wrap">
+    <span class="script">Tu idea, hecha realidad</span>
+    <h2>¿Empezamos tu pedido?</h2>
+    <a href="#probador" class="btn btn-sun">Probá tu diseño →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <a href="#top" class="brand">
+      <div class="mark"><img src="assets/logo.png" alt="LEA Espacio Creativo"></div>
+      <div><b>LEA</b><small>Espacio Creativo</small></div>
+    </a>
+    <div>@leaespaciocreativo · Sublimado &amp; DTF</div>
+    <div><a href="#probador">WhatsApp →</a> · <a href="admin.html">Panel</a></div>
+  </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose" aria-label="Cerrar">&times;</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Anterior">‹</button>
+  <img id="lbImg" alt="">
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Siguiente">›</button>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<!-- clip de corazón para fotos enmarcadas del probador -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="clipHeart" clipPathUnits="objectBoundingBox">
+      <path d="M0.5,0.34 C0.5,0.18 0.37,0.06 0.235,0.06 C0.075,0.06 0.005,0.2 0.005,0.35 C0.005,0.58 0.21,0.76 0.5,0.97 C0.79,0.76 0.995,0.58 0.995,0.35 C0.995,0.2 0.925,0.06 0.765,0.06 C0.63,0.06 0.5,0.18 0.5,0.34 Z"/>
+    </clipPath>
+  </defs>
+</svg>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/mockups.js"></script>
+<script src="js/probador.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

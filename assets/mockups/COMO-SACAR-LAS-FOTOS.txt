@@ -1,0 +1,33 @@
+CÓMO SACAR LAS FOTOS PARA EL PROBADOR FOTORREALISTA
+====================================================
+
+Objetivo: una foto del producto EN BLANCO (sin diseño) que sirva de base.
+El probador le superpone el diseño encima, así que la foto tiene que estar
+limpia y derecha.
+
+QUÉ FOTOGRAFIAR
+- Remera, gorra y taza, cada una EN BLANCO (o en los colores que más vende).
+- Ideal: una foto por color (remera negra, remera blanca, etc.).
+
+CÓMO
+1. Producto bien estirado/plano, de FRENTE, sin arrugas grandes.
+   - Remera: apoyada plana sobre una mesa o colgada derecha.
+   - Gorra: de frente, panel delantero visible.
+   - Taza: de costado, con el asa hacia la derecha.
+2. Luz pareja (cerca de una ventana de día, sin sombras duras ni flash directo).
+3. Fondo liso y de color distinto al producto (para que se recorte bien).
+4. Cámara derecha, el producto centrado, que ocupe buena parte del cuadro.
+5. Formato vertical, buena resolución. JPG o PNG.
+
+NOMBRES SUGERIDOS (guardar en esta carpeta assets/mockups/)
+   remera-negro.jpg
+   remera-blanca.jpg
+   gorra-negro.jpg
+   taza-blanca.jpg
+   ...
+
+DESPUÉS
+- Pasale las fotos a Rodrigo. Él las carga en js/mockups.js (campo "photos")
+  y ajusta dónde cae el diseño en cada una. Listo: probador fotorrealista.
+
+TIP: si una foto tiene el fondo recortado (PNG transparente), queda aún mejor.
