@@ -21,16 +21,21 @@
     sb = global.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
   }
 
-  /* ---- categorías para los filtros ---- */
+  /* ---- categorías para los filtros ----
+     Las 'fixed' son las básicas (no se borran). Lore suma las suyas desde el
+     panel y se guardan en la tabla `categories` de Supabase. ---- */
   const CATEGORIES = [
-    { key: 'todos',     label: 'Todos' },
-    { key: 'remeras',   label: 'Remeras' },
-    { key: 'gorras',    label: 'Gorras' },
-    { key: 'tazas',     label: 'Tazas' },
-    { key: 'ceramicos', label: 'Cerámicos' },
-    { key: 'otros',     label: 'Otros' },
+    { key: 'todos',     label: 'Todos',     fixed: true },
+    { key: 'remeras',   label: 'Remeras',   fixed: true },
+    { key: 'gorras',    label: 'Gorras',    fixed: true },
+    { key: 'tazas',     label: 'Tazas',     fixed: true },
+    { key: 'ceramicos', label: 'Cerámicos', fixed: true },
+    { key: 'otros',     label: 'Otros',     fixed: true },
   ];
   const catLabel = (k) => (CATEGORIES.find((c) => c.key === k) || {}).label || k;
+  // key url-safe a partir del nombre ("Llaveros Premium" → "llaveros-premium")
+  const slug = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
   /* ---- placeholder SVG para modo demo ---- */
   function ph(label, c1, c2) {
@@ -124,6 +129,36 @@
       if (!CONFIGURED) throw new Error('Supabase no configurado');
       const { error } = await sb.from('works').update({ in_carousel: !!value }).eq('id', work.id);
       if (error) throw error;
+    },
+
+    /* ---- categorías administrables ---- */
+    // Carga las categorías personalizadas de Lore y las suma a las básicas.
+    async loadCategories() {
+      if (!CONFIGURED) return CATEGORIES;
+      const { data, error } = await sb.from('categories').select('*').order('created_at', { ascending: true });
+      if (error) { console.error('[LEA] loadCategories', error); return CATEGORIES; }
+      // vaciar las personalizadas actuales y reconstruir desde la base
+      for (let i = CATEGORIES.length - 1; i >= 0; i--) if (!CATEGORIES[i].fixed) CATEGORIES.splice(i, 1);
+      data.forEach((c) => { if (!CATEGORIES.some((x) => x.key === c.key)) CATEGORIES.push({ key: c.key, label: c.label, id: c.id }); });
+      return CATEGORIES;
+    },
+    async addCategory(label) {
+      if (!CONFIGURED) throw new Error('Supabase no configurado');
+      const clean = (label || '').trim();
+      if (!clean) throw new Error('Poné un nombre.');
+      const key = slug(clean);
+      if (!key) throw new Error('Nombre inválido.');
+      if (CATEGORIES.some((c) => c.key === key)) throw new Error('Esa categoría ya existe.');
+      const { error } = await sb.from('categories').insert({ key, label: clean });
+      if (error) throw error;
+      await this.loadCategories();
+    },
+    async deleteCategory(cat) {
+      if (!CONFIGURED) throw new Error('Supabase no configurado');
+      if (cat.fixed) throw new Error('Las categorías básicas no se borran.');
+      const { error } = await sb.from('categories').delete().eq('key', cat.key);
+      if (error) throw error;
+      await this.loadCategories();
     },
 
     /* ---- auth (solo panel) ---- */

@@ -60,6 +60,34 @@ create policy "works_storage_delete"
   on storage.objects for delete
   to authenticated using (bucket_id = 'works');
 
+-- 4) Categorías personalizadas -----------------------------
+-- Las básicas viven en el código; acá se guardan solo las que suma Lore.
+create table if not exists public.categories (
+  id         uuid primary key default gen_random_uuid(),
+  key        text not null unique,
+  label      text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.categories enable row level security;
+
+-- Cualquiera puede VER las categorías (sitio público)
+drop policy if exists "categories_public_read" on public.categories;
+create policy "categories_public_read"
+  on public.categories for select
+  using (true);
+
+-- Solo Lore (logueada) puede crear / borrar
+drop policy if exists "categories_auth_insert" on public.categories;
+create policy "categories_auth_insert"
+  on public.categories for insert
+  to authenticated with check (true);
+
+drop policy if exists "categories_auth_delete" on public.categories;
+create policy "categories_auth_delete"
+  on public.categories for delete
+  to authenticated using (true);
+
 -- =========================================================
 -- Después de correr esto:
 --  • Authentication → Users → Add user  (creá el mail+clave de Lore)

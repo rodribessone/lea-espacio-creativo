@@ -185,7 +185,10 @@
 
   /* ---------- INIT ---------- */
   heroCarousel();
-  buildFilters();
-  loadGallery('todos');
+  (async () => {
+    try { await LEA.loadCategories(); } catch (e) { /* usa las básicas */ }
+    buildFilters();
+    loadGallery('todos');
+  })();
   revealOnScroll();
 })();

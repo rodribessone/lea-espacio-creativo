@@ -195,6 +195,9 @@ section{position:relative}
 .mockup-base{border-radius:14px}
 .mockup-svg svg{display:block;width:100%;height:auto}
 .mockup-print{position:absolute;pointer-events:none;container-type:size}
+.print-zone{position:absolute;container-type:size}
+.oc-note{margin-top:12px;font-size:12px;line-height:1.5;color:var(--cream-dim);opacity:.9}
+.oc-note b{color:var(--cream)}
 .spot-design{position:absolute;inset:0;display:grid;place-items:center;transition:transform .12s ease}
 .mockup-print svg,.mockup-print img{width:100%;height:100%;object-fit:contain;display:block}
 /* texto sobre el producto */
@@ -476,6 +479,11 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--cream-dim);fo
 .athumb .edit{cursor:pointer;color:var(--cream-dim);background:none;border:none;font-size:14px;line-height:1}
 .athumb .del{cursor:pointer;color:#e07a6b;background:none;border:none;font-size:15px}
 .athumb .athumb-cat{position:absolute;inset:0 0 auto 0;padding:6px 9px;font-size:11px;color:var(--cream);background:linear-gradient(180deg,rgba(12,11,10,.92),transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-list{display:flex;flex-wrap:wrap;gap:8px}
+.cat-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:100px;font-size:13px;color:var(--cream);background:rgba(244,239,227,.05);border:1px solid var(--line)}
+.cat-chip.fixed{color:var(--cream-dim);opacity:.75}
+.cat-chip .cat-del{cursor:pointer;background:none;border:none;color:#e07a6b;font-size:16px;line-height:1;padding:0 0 2px}
+.cat-chip .cat-del:hover{color:#f0a99e}
 .alert{padding:12px 16px;border-radius:12px;font-size:14px;margin-bottom:16px}
 .alert.err{background:rgba(224,122,107,.12);border:1px solid rgba(224,122,107,.4);color:#f0a99e}
 .alert.ok{background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.4);color:#7ce3a3}

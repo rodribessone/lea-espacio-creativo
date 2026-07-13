@@ -4,9 +4,11 @@
    ========================================================= */
 (function () {
   const state = {
-    prod: 'remera',
+    prod: 'prenda',
     mIdx: 0,
     cIdx: 0,
+    view: 'frente',      // prendas: vista visible (frente | espalda)
+    zone: 'pecho',       // prendas: zona de estampado elegida
     design: 'sol',
     designName: 'Sol argentino',
     custom: null,        // dataURL ya procesado (fondo quitado / recortado)
@@ -133,7 +135,9 @@
   /* transform del diseño centrado: escala + inclinación 3D (para gorras de costado) */
   function spotTransform() {
     const t = model().tilt || {};
-    const rx = t.rx || 0, ry = t.ry || 0, rot = t.rot || 0;
+    const rx = t.rx || 0, ry = t.ry || 0;
+    let rot = t.rot || 0;
+    if (isGarment() && currentZone()) rot += currentZone().rot || 0;  // giro por zona (mangas)
     const persp = (rx || ry) ? 'perspective(520px) ' : '';
     return `${persp}rotateX(${rx}deg) rotateY(${ry}deg) rotate(${rot}deg) scale(${state.designScale})`;
   }
@@ -149,6 +153,16 @@
   const product = () => (window.LEA_MOCKUPS || {})[state.prod];
   const model = () => product().models[state.mIdx] || product().models[0];
   const color = () => model().colors[state.cIdx] || model().colors[0];
+
+  /* prendas: modelo con vistas (frente/espalda) y zonas de estampado */
+  const isGarment = () => !!model().bases;
+  const currentZone = () => (model().zones || []).find((z) => z.key === state.zone) || (model().zones || [])[0];
+  // al cambiar de prenda/producto, dejar una zona y vista válidas
+  function syncZone() {
+    if (!isGarment()) return;
+    const z = model().zones[0];
+    state.zone = z.key; state.view = z.view;
+  }
 
   /* ---- diseños de muestra ---- */
   const designs = {
@@ -437,26 +451,39 @@
     const c = color();
     if (m.magic) { renderMagic(m, c); return; }
 
-    // gorras: SIEMPRE envolvente (el diseño sigue la curva del panel + inclinación 3D)
-    const isWrap = state.custom && !!model().wrap && (state.placement === 'wrap' || state.prod === 'gorra');
+    const garment = isGarment();
+    // prendas: la base sale de la vista (frente/espalda); el resto, del color.
+    const base = garment ? model().bases[state.view] : c.base;
+    const isWrap = !garment && state.custom && state.placement === 'wrap' && !!model().wrap;
     // zona en modo centrado: imagen "completa"/sticker usa el cuerpo (para poder
     // agrandarla casi hasta la taza entera); círculo/corazón y presets, zona chica.
     const bigZone = state.custom && !(state.customType === 'photo' && state.photoShape !== 'full');
-    const p = bigZone ? (model().wrap || c.print || model().print) : (c.print || model().print);
-    // taza blanca → diseño 'light' (multiply, se funde en la cerámica).
-    // taza de color/metálica → 'dark' (nítido, no toma el color de la taza).
+    const p = garment ? currentZone().print
+      : (bigZone ? (model().wrap || c.print || model().print) : (c.print || model().print));
+    // base blanca → diseño 'light' (multiply, se funde en la tela/cerámica).
+    // color/metálica → 'dark' (nítido, no toma el color de la base).
     const tone = c.tone || (c.tint ? 'dark' : 'light');
-    const mask = maskCss(c.base);
+    const mask = maskCss(base);
     const fx = [c.hue ? `hue-rotate(${c.hue}deg)` : '', c.fx || ''].filter(Boolean).join(' ');
     const hueCss = fx ? `filter:drop-shadow(0 22px 38px rgba(0,0,0,.5)) ${fx}` : '';
     const tintLayer = c.tint ? `<div class="mockup-tint" style="background:${c.tint};${mask}"></div>` : '';
-    const printHTML = isWrap
-      ? (wrapPrint(tone, c.base) || '')
-      : `<div class="mockup-print ${tone}" style="${printStyle(p)}">${spotContentHTML()}</div>`;
+    let printHTML;
+    if (isWrap) {
+      printHTML = wrapPrint(tone, base) || '';
+    } else if (garment) {
+      // prendas: capa a tamaño completo recortada con la silueta de la prenda
+      // (si el diseño se sale de la tela, esa parte no se ve) + zona interior.
+      printHTML =
+        `<div class="mockup-print ${tone}" style="left:0;top:0;width:100%;height:100%;transform:translateZ(28px);${maskCss(base)}">
+          <div class="print-zone" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%">${spotContentHTML()}</div>
+        </div>`;
+    } else {
+      printHTML = `<div class="mockup-print ${tone}" style="${printStyle(p)}">${spotContentHTML()}</div>`;
+    }
 
     canvas.innerHTML =
       `<div class="mockup">
-        <img class="mockup-base" src="${c.base}" alt="${m.label} ${model().name} ${c.name}" style="${hueCss}">
+        <img class="mockup-base" src="${base}" alt="${m.label} ${model().name} ${c.name}" style="${hueCss}">
         ${tintLayer}
         ${printHTML}
         <div class="mockup-holo" style="${mask}"></div>
@@ -469,8 +496,9 @@
     const m = product(), mo = model(), c = color();
     const dn = state.custom ? 'mi diseño (adjunto)' : state.designName;
     const tx = state.text.trim() ? `\n• Texto: <b>“${esc(state.text.trim())}”</b>` : '';
+    const zn = isGarment() && currentZone() ? `\n• Ubicación: <b>${currentZone().label}</b>` : '';
     document.getElementById('orderMsg').innerHTML =
-      `¡Hola LEA! 👋 Quiero pedir:\n\n• Producto: <b>${m.label}</b>\n• Modelo: <b>${mo.name}</b>\n• Color: <b>${c.name}</b>\n• Diseño: <b>${dn}</b>${tx}\n\n¿Me pasás precio y tiempos? 🙌`;
+      `¡Hola LEA! 👋 Quiero pedir:\n\n• Producto: <b>${m.label}</b>\n• Modelo: <b>${mo.name}</b>\n• Color: <b>${c.name}</b>${zn}\n• Diseño: <b>${dn}</b>${tx}\n\n¿Me pasás precio y tiempos? 🙌`;
   }
 
   /* ---- controles ---- */
@@ -483,8 +511,28 @@
       el.classList.add('active');
       state.mIdx = +el.dataset.i;
       state.cIdx = 0;
+      syncZone();
       buildColors();
+      buildZones();
       updateControlRows();
+      renderCanvas(); renderMsg();
+    }));
+  }
+
+  /* prendas: botones de ubicación de la estampa (pecho, espalda, manga…) */
+  function buildZones() {
+    const row = document.getElementById('zoneRow');
+    if (!row) return;
+    if (!isGarment()) { row.innerHTML = ''; return; }
+    row.innerHTML = model().zones.map((z) =>
+      `<button class="chip ${z.key === state.zone ? 'active' : ''}" data-zone="${z.key}">${z.label}</button>`).join('');
+    row.querySelectorAll('.chip').forEach((el) => el.addEventListener('click', () => {
+      const z = model().zones.find((x) => x.key === el.dataset.zone);
+      if (!z) return;
+      state.zone = z.key; state.view = z.view;   // cambiar de zona cambia la vista sola
+      row.querySelectorAll('.chip').forEach((s) => s.classList.remove('active'));
+      el.classList.add('active');
+      if (document.getElementById('calibPanel')) buildCalibPanel();  // recalibrar la nueva zona
       renderCanvas(); renderMsg();
     }));
   }
@@ -630,6 +678,14 @@
      carga una grilla de prueba y redibuja con cada movimiento.
      ========================================================= */
   let calibModel = null;
+  let calibZone = null;
+  // objeto que edita cada slider: 'zone' → recuadro de la zona; 'zoneRoot' → la
+  // zona misma (para 'rot'); si no, una prop del modelo (wrap/warp/print/tilt).
+  function calibTarget(g) {
+    if (g === 'zone') return currentZone().print;
+    if (g === 'zoneRoot') return currentZone();
+    return model()[g];
+  }
 
   function initCalib() {
     if (!/[?&#]calibrar/.test(location.href)) return;
@@ -656,11 +712,27 @@
     if (!panel) { panel = document.createElement('div'); panel.id = 'calibPanel'; document.body.appendChild(panel); }
     const mo = model();
     calibModel = mo.name;
-    // el modo depende del producto: envolvente (tazas/mágicos) vs plano+inclinable (gorras)
+    calibZone = state.zone;
+    // el modo depende del producto: envolvente (tazas/mágicos) vs plano+inclinable (gorras) vs prenda (zonas)
     state.placement = mo.wrap ? 'wrap' : 'spot';
 
-    let rows, copyFn;
-    if (mo.wrap) {
+    let rows, copyFn, titleExtra = '';
+    if (mo.bases) {
+      // prenda: calibra el recuadro de la zona ACTUAL (cambiá de zona con los botones)
+      const z = currentZone();
+      if (z.rot == null) z.rot = 0;
+      state.view = z.view;
+      titleExtra = ' · ' + z.label;
+      rows = [
+        ['zone', 'x', -15, 95, 0.5, 'pos x'], ['zone', 'y', -15, 95, 0.5, 'pos y'],
+        ['zone', 'w', 3, 85, 0.5, 'ancho'], ['zone', 'h', 3, 85, 0.5, 'alto'],
+        ['zoneRoot', 'rot', -45, 45, 1, 'rotar °'],
+      ];
+      copyFn = () => 'zones: [\n' + mo.zones.map((z2) => {
+        const r = z2.rot ? `rot: ${z2.rot}, ` : '';
+        return `  { key: '${z2.key}', label: '${z2.label}', view: '${z2.view}', ${r}print: { x: ${z2.print.x}, y: ${z2.print.y}, w: ${z2.print.w}, h: ${z2.print.h} } },`;
+      }).join('\n') + '\n],';
+    } else if (mo.wrap) {
       if (!mo.warp) mo.warp = {};
       const w = mo.warp;
       if (w.archTop == null) { const A = w.arch || 0, B = w.bulge != null ? w.bulge : 0.09; w.archTop = +(A - B / 2).toFixed(3); w.archBot = +(A + B / 2).toFixed(3); }
@@ -684,22 +756,10 @@
         ['warp', 'arc', 0.2, 1.0, 0.02, 'compresión'],
         ['warp', 'shade', 0, 0.7, 0.02, 'sombra lados'],
       ];
-      // gorras (envolventes) + inclinación 3D para el ángulo 3/4
-      const gorra = state.prod === 'gorra';
-      if (gorra) {
-        if (!mo.tilt) mo.tilt = { rx: 0, ry: 0, seam: 0 };
-        if (mo.tilt.rx == null) mo.tilt.rx = 0;
-        if (mo.tilt.ry == null) mo.tilt.ry = 0;
-        if (mo.tilt.seam == null) mo.tilt.seam = 0;
-        rows.push(['tilt', 'ry', -50, 50, 1, 'inclinar ↔'], ['tilt', 'rx', -50, 50, 1, 'inclinar ↕'],
-          ['tilt', 'seam', 0, 0.7, 0.02, 'pliegue']);
-      }
       copyFn = () => { const z = mo.wrap, wv = mo.warp;
-        let s = `wrap: { x: ${z.x}, y: ${z.y}, w: ${z.w}, h: ${z.h} },\nwarp: { arc: ${wv.arc}, shade: ${wv.shade}, archTop: ${wv.archTop}, archBot: ${wv.archBot}, perspTop: ${wv.perspTop}, perspMid: ${wv.perspMid}, perspBot: ${wv.perspBot}, rotate: ${wv.rotate} },`;
-        if (gorra && mo.tilt) s += `\ntilt: { rx: ${mo.tilt.rx}, ry: ${mo.tilt.ry}, seam: ${mo.tilt.seam} },`;
-        return s; };
+        return `wrap: { x: ${z.x}, y: ${z.y}, w: ${z.w}, h: ${z.h} },\nwarp: { arc: ${wv.arc}, shade: ${wv.shade}, archTop: ${wv.archTop}, archBot: ${wv.archBot}, perspTop: ${wv.perspTop}, perspMid: ${wv.perspMid}, perspBot: ${wv.perspBot}, rotate: ${wv.rotate} },`; };
     } else {
-      // productos planos (remera): posición del estampado + inclinación 3D
+      // productos planos (gorra/remera): posición del estampado + inclinación 3D
       if (!mo.print) mo.print = { x: 30, y: 30, w: 25, h: 22 };
       if (!mo.tilt) mo.tilt = { rx: 0, ry: 0, rot: 0 };
       rows = [
@@ -713,13 +773,13 @@
         return `print: { x: ${z.x}, y: ${z.y}, w: ${z.w}, h: ${z.h} },\ntilt: { rx: ${t.rx}, ry: ${t.ry}, rot: ${t.rot} },`; };
     }
 
-    panel.innerHTML = `<b>🎛 Calibrando: ${mo.name}</b>` + rows.map(([g, k, mn, mx, st, lbl]) =>
-      `<label>${lbl}<input type="range" data-g="${g}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${mo[g][k]}"><input type="number" class="calibNum" data-g="${g}" data-k="${k}" step="${st}" value="${mo[g][k]}"></label>`
+    panel.innerHTML = `<b>🎛 Calibrando: ${mo.name}${titleExtra}</b>` + rows.map(([g, k, mn, mx, st, lbl]) =>
+      `<label>${lbl}<input type="range" data-g="${g}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${calibTarget(g)[k]}"><input type="number" class="calibNum" data-g="${g}" data-k="${k}" step="${st}" value="${calibTarget(g)[k]}"></label>`
     ).join('') + `<button id="calibCopy" type="button">📋 Copiar valores</button>`;
 
     panel.querySelectorAll('input').forEach((inp) => inp.addEventListener('input', () => {
       const g = inp.dataset.g, k = inp.dataset.k;
-      model()[g][k] = +inp.value;
+      calibTarget(g)[k] = +inp.value;
       panel.querySelectorAll(`input[data-g="${g}"][data-k="${k}"]`).forEach((o) => { if (o !== inp) o.value = inp.value; });
       renderCanvas();
     }));
@@ -735,15 +795,14 @@
      envolvente) y 'Formas' (solo para fotos centradas) */
   function updateControlRows() {
     if (document.getElementById('calibPanel') && model().name !== calibModel) buildCalibPanel();
-    // gorras: siempre envolvente (no hay elección de ubicación)
-    const isGorra = state.prod === 'gorra';
     const canWrap = !!model().wrap && !!state.custom;
-    if (isGorra) { if (state.custom) state.placement = 'wrap'; }
-    else if (!canWrap && state.placement === 'wrap') state.placement = 'spot';
+    if (!canWrap && state.placement === 'wrap') state.placement = 'spot';
     const placeEl = document.getElementById('placeGroup');
-    if (placeEl) placeEl.hidden = isGorra || !canWrap;
+    if (placeEl) placeEl.hidden = !canWrap;
     document.querySelectorAll('#placeRow .chip').forEach((ch) =>
       ch.classList.toggle('active', ch.dataset.place === state.placement));
+    const zoneEl = document.getElementById('zoneGroup');
+    if (zoneEl) zoneEl.hidden = !isGarment();
     const shapeEl = document.getElementById('shapeGroup');
     if (shapeEl) shapeEl.hidden = !(state.custom && state.customType === 'photo' && state.placement === 'spot');
     const mzRow = document.getElementById('maskZoomRow');
@@ -766,8 +825,10 @@
     state.prod = c.dataset.prod;
     state.mIdx = 0;
     state.cIdx = 0;
+    syncZone();
     buildModels();
     buildColors();
+    buildZones();
     updateControlRows();
     renderCanvas(); renderMsg();
   }));
@@ -776,7 +837,8 @@
     e.preventDefault();
     const dn = state.custom ? 'mi diseño (adjunto)' : state.designName;
     const tx = state.text.trim() ? `, texto "${state.text.trim()}"` : '';
-    const txt = `¡Hola LEA! Quiero pedir: ${product().label} modelo ${model().name}, color ${color().name}, diseño ${dn}${tx}. ¿Me pasás precio y tiempos?`;
+    const zn = isGarment() && currentZone() ? `, estampa en ${currentZone().label.toLowerCase()}` : '';
+    const txt = `¡Hola LEA! Quiero pedir: ${product().label} modelo ${model().name}, color ${color().name}${zn}, diseño ${dn}${tx}. ¿Me pasás precio y tiempos?`;
     const phone = (window.LEA_CONFIG && window.LEA_CONFIG.WHATSAPP) || '';
     const base = phone && !/0000000/.test(phone) ? 'https://wa.me/' + phone : 'https://wa.me/';
     window.open(base + '?text=' + encodeURIComponent(txt), '_blank');
@@ -835,5 +897,5 @@
   }
 
   /* INIT */
-  buildModels(); buildColors(); buildDesigns(); updateControlRows(); renderCanvas(); renderMsg(); initTilt(); initCalib();
+  syncZone(); buildModels(); buildColors(); buildZones(); buildDesigns(); updateControlRows(); renderCanvas(); renderMsg(); initTilt(); initCalib();
 })();

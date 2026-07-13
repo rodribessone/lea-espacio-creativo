@@ -20,7 +20,7 @@
   /* ---------- AUTH ---------- */
   async function refresh() {
     const user = await LEA.currentUser();
-    if (user) { show('panel'); loadGrid(); }
+    if (user) { show('panel'); await setupCategories(); loadGrid(); }
     else { show('login'); }
   }
 
@@ -126,11 +126,48 @@
     }
   });
 
+  /* ---------- CATEGORÍAS ---------- */
+  async function setupCategories() {
+    try { await LEA.loadCategories(); } catch (e) { console.error(e); }
+    populateCatDropdowns();
+    renderCatList();
+  }
+  function catOptions() {
+    return LEA.categories.filter((c) => c.key !== 'todos')
+      .map((c) => `<option value="${c.key}">${c.label}</option>`).join('');
+  }
+  function populateCatDropdowns() {
+    const up = $('categoryInput'); if (up) up.innerHTML = catOptions();
+    const ed = $('editCategory'); if (ed) ed.innerHTML = catOptions();
+  }
+  function renderCatList() {
+    const box = $('catList'); if (!box) return;
+    box.innerHTML = LEA.categories.filter((c) => c.key !== 'todos').map((c) =>
+      `<span class="cat-chip${c.fixed ? ' fixed' : ''}">${c.label}` +
+      (c.fixed ? '' : ` <button class="cat-del" data-key="${c.key}" title="Borrar" aria-label="Borrar">×</button>`) +
+      `</span>`).join('');
+    box.querySelectorAll('.cat-del').forEach((b) => b.addEventListener('click', async () => {
+      const cat = LEA.categories.find((c) => c.key === b.dataset.key);
+      if (!cat || !confirm(`¿Borrar la categoría "${cat.label}"? Los trabajos que la tengan quedan sin ese filtro.`)) return;
+      try { await LEA.deleteCategory(cat); populateCatDropdowns(); renderCatList(); }
+      catch (e) { alertBox($('panelAlert'), 'err', e.message || 'No se pudo borrar la categoría.'); }
+    }));
+  }
+  $('addCatBtn').addEventListener('click', async () => {
+    const inp = $('newCatInput'); const label = inp.value.trim();
+    if (!label) { inp.focus(); return; }
+    const btn = $('addCatBtn'); btn.disabled = true;
+    try {
+      await LEA.addCategory(label);
+      inp.value = '';
+      populateCatDropdowns(); renderCatList();
+    } catch (e) {
+      alertBox($('panelAlert'), 'err', e.message || 'No se pudo agregar la categoría.');
+    } finally { btn.disabled = false; }
+  });
+  $('newCatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('addCatBtn').click(); } });
+
   /* ---------- EDITAR (modal) ---------- */
-  // opciones de categoría del modal, sacadas de la fuente única (data.js)
-  $('editCategory').innerHTML = LEA.categories
-    .filter((c) => c.key !== 'todos')
-    .map((c) => `<option value="${c.key}">${c.label}</option>`).join('');
   const editModal = $('editModal');
   let editing = null;
 

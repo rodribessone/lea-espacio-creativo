@@ -22,19 +22,66 @@
    PENDIENTE: fotos truckers reales, taza mágica/mate reales, chapitas
    mascota, y mejor foto de la taza fútbol (la actual es de 273px).
    ========================================================= */
+// Colores de prendas: base blanca + teñido (multiply) para el resto.
+// DTF imprime sobre cualquier color; esta es una selección para el probador.
+var PRENDA_COLORS = [
+  { name: 'Blanca', sw: '#f3f0ea' },
+  { name: 'Negra', sw: '#1a1a1a', tint: '#1a1a1a' },
+  { name: 'Gris', sw: '#6f6f6f', tint: '#6f6f6f' },
+  { name: 'Azul', sw: '#2e4a8f', tint: '#2e4a8f' },
+  { name: 'Celeste', sw: '#86b9d6', tint: '#86b9d6' },
+  { name: 'Roja', sw: '#c0392b', tint: '#c0392b' },
+  { name: 'Rosa', sw: '#d98cb3', tint: '#d98cb3' },
+  { name: 'Verde', sw: '#3a8f5a', tint: '#3a8f5a' },
+];
+
 window.LEA_MOCKUPS = {
-  remera: {
-    label: 'Remera',
+  // PRENDAS: cada modelo tiene bases por vista (frente/espalda) y zonas de
+  // estampado; cada zona sabe en qué vista va y su recuadro (print, en %).
+  prenda: {
+    label: 'Prenda',
     models: [
       {
-        name: 'Clásica',
-        print: { x: 36, y: 29, w: 28, h: 26 },
-        colors: [
-          { name: 'Blanca', sw: '#f3f0ea', base: 'assets/mockups/remera-blanca.png' },
-          { name: 'Negra', sw: '#1a1a1a', base: 'assets/mockups/remera-blanca.png', tint: '#1a1a1a' },
-          { name: 'Gris', sw: '#6f6f6f', base: 'assets/mockups/remera-blanca.png', tint: '#6f6f6f' },
-          { name: 'Celeste', sw: '#86b9d6', base: 'assets/mockups/remera-blanca.png', tint: '#86b9d6' },
+        name: 'Remera',
+        bases: { frente: 'assets/mockups/remera-frente.png', espalda: 'assets/mockups/remera-espalda.png' },
+        zones: [
+          { key: 'pecho', label: 'Pecho', view: 'frente', print: { x: 31, y: 27, w: 38, h: 33 } },
+          { key: 'pecho-chico', label: 'Pecho chico', view: 'frente', print: { x: 57, y: 28.5, w: 15, h: 13 } },
+          { key: 'manga', label: 'Manga', view: 'frente', rot: -34, print: { x: 82.5, y: 26, w: 15, h: 12 } },
+          { key: 'espalda', label: 'Espalda', view: 'espalda', print: { x: 31, y: 25, w: 38, h: 38 } },
         ],
+        colors: PRENDA_COLORS,
+      },
+      {
+        name: 'Polo',
+        bases: { frente: 'assets/mockups/polo-frente.png', espalda: 'assets/mockups/polo-espalda.png' },
+        zones: [
+          { key: 'pecho', label: 'Pecho', view: 'frente', print: { x: 33, y: 40, w: 34, h: 26 } },
+          { key: 'pecho-chico', label: 'Pecho chico', view: 'frente', print: { x: 28, y: 29.5, w: 16, h: 12 } },
+          { key: 'manga', label: 'Manga', view: 'frente', rot: -22, print: { x: 82.5, y: 26.5, w: 14, h: 11 } },
+          { key: 'espalda', label: 'Espalda', view: 'espalda', print: { x: 32, y: 29, w: 36, h: 36 } },
+        ],
+        colors: PRENDA_COLORS,
+      },
+      {
+        name: 'Buzo',
+        bases: { frente: 'assets/mockups/buzo-frente.png', espalda: 'assets/mockups/buzo-espalda.png' },
+        zones: [
+          { key: 'pecho', label: 'Pecho', view: 'frente', print: { x: 33, y: 36, w: 34, h: 22 } },
+          { key: 'pecho-chico', label: 'Pecho chico', view: 'frente', print: { x: 60, y: 30.5, w: 14, h: 12 } },
+          { key: 'manga', label: 'Manga', view: 'frente', rot: 3, print: { x: 82.5, y: 29.5, w: 13, h: 11 } },
+          { key: 'espalda', label: 'Espalda', view: 'espalda', print: { x: 32, y: 40, w: 36, h: 28 } },
+        ],
+        colors: PRENDA_COLORS,
+      },
+      {
+        name: 'Pantalón',
+        bases: { frente: 'assets/mockups/pantalon-frente.png', espalda: 'assets/mockups/pantalon-espalda.png' },
+        zones: [
+          { key: 'pierna', label: 'Pierna', view: 'frente', print: { x: 64, y: 25.5, w: 34, h: 18 } },
+          { key: 'atras', label: 'Atrás', view: 'espalda', print: { x: 8, y: 22, w: 32, h: 16 } },
+        ],
+        colors: PRENDA_COLORS,
       },
     ],
   },
@@ -43,12 +90,10 @@ window.LEA_MOCKUPS = {
     models: [
       {
         // trucker con frente blanco sublimable + malla de color (foto 3/4)
-        // wrap+warp = curvatura real del panel; tilt = inclinación 3D (gorra de costado)
+        // el diseño va CHICO como logo (no imagen entera) + inclinación 3/4 del panel
         name: 'Trucker',
-        print: { x: 26, y: 23, w: 24, h: 22 },
-        wrap: { x: 14, y: 13, w: 48, h: 38 },
-        warp: { arc: 0.35, shade: 0.12, archTop: 0.04, archBot: 0.03, perspTop: 0, perspMid: 0, perspBot: 0, rotate: 16.5 },
-        tilt: { rx: 1, ry: -35, seam: 0 },
+        print: { x: 30, y: 24, w: 18, h: 17 },
+        tilt: { rx: 1, ry: -35, rot: 16.5 },
         colors: [
           { name: 'Malla celeste', sw: '#4bb6d8', base: 'assets/mockups/gorra-trucker-blanca.png' },
         ],
@@ -56,10 +101,8 @@ window.LEA_MOCKUPS = {
       {
         // trucker color completo
         name: 'Trucker color',
-        print: { x: 32, y: 30, w: 24, h: 22 },
-        wrap: { x: 25, y: 23, w: 37, h: 33 },
-        warp: { arc: 0.35, shade: 0.12, archTop: 0, archBot: 0, perspTop: 0, perspMid: 0, perspBot: 0, rotate: 8 },
-        tilt: { rx: 5, ry: -27, seam: 0 },
+        print: { x: 35, y: 31, w: 18, h: 17 },
+        tilt: { rx: 5, ry: -27, rot: 8 },
         colors: [
           { name: 'Amarilla', sw: '#e3c72f', base: 'assets/mockups/gorra-trucker-color.png', tone: 'dark' },
         ],
@@ -67,10 +110,8 @@ window.LEA_MOCKUPS = {
       {
         // clásica / dad cap lavada
         name: 'Clásica',
-        print: { x: 34, y: 32, w: 25, h: 21 },
-        wrap: { x: 21, y: 16, w: 40, h: 31 },
-        warp: { arc: 0.35, shade: 0.12, archTop: -0.105, archBot: -0.105, perspTop: 0, perspMid: 0, perspBot: 0, rotate: 20 },
-        tilt: { rx: 18, ry: -30, seam: 0 },
+        print: { x: 37, y: 33, w: 19, h: 16 },
+        tilt: { rx: 18, ry: -30, rot: 20 },
         colors: [
           { name: 'Lavada', sw: '#3a3a3a', base: 'assets/mockups/gorra-dadcap.png', tone: 'dark' },
         ],
