@@ -149,20 +149,31 @@
     box.querySelectorAll('.cat-del').forEach((b) => b.addEventListener('click', async () => {
       const cat = LEA.categories.find((c) => c.key === b.dataset.key);
       if (!cat || !confirm(`¿Borrar la categoría "${cat.label}"? Los trabajos que la tengan quedan sin ese filtro.`)) return;
-      try { await LEA.deleteCategory(cat); populateCatDropdowns(); renderCatList(); }
-      catch (e) { alertBox($('panelAlert'), 'err', e.message || 'No se pudo borrar la categoría.'); }
+      try { await LEA.deleteCategory(cat); populateCatDropdowns(); renderCatList(); alertBox($('catAlert'), '', ''); }
+      catch (e) { alertBox($('catAlert'), 'err', catError(e)); }
     }));
   }
+  // traduce el error crudo de Supabase a algo accionable
+  function catError(e) {
+    const m = (e && e.message) || '';
+    if (/schema cache|does not exist|Could not find the table/i.test(m)) {
+      return 'Falta crear la tabla <b>categories</b> en Supabase. Corré el bloque 4 de <b>db/setup.sql</b> en el SQL Editor.';
+    }
+    return m || 'No se pudo agregar la categoría.';
+  }
+
   $('addCatBtn').addEventListener('click', async () => {
     const inp = $('newCatInput'); const label = inp.value.trim();
     if (!label) { inp.focus(); return; }
     const btn = $('addCatBtn'); btn.disabled = true;
+    alertBox($('catAlert'), '', '');
     try {
       await LEA.addCategory(label);
       inp.value = '';
       populateCatDropdowns(); renderCatList();
+      alertBox($('catAlert'), 'ok', `Categoría “${label}” agregada. ✨`);
     } catch (e) {
-      alertBox($('panelAlert'), 'err', e.message || 'No se pudo agregar la categoría.');
+      alertBox($('catAlert'), 'err', catError(e));
     } finally { btn.disabled = false; }
   });
   $('newCatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('addCatBtn').click(); } });
