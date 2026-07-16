@@ -261,6 +261,7 @@ section{position:relative}
 .dz:hover{border-color:rgba(231,178,72,.5);transform:translateY(-2px)}
 .dz.active{border-color:var(--sun)}
 .dz svg{width:100%;height:100%}
+.dz img{width:100%;height:100%;object-fit:contain;display:block}
 .dz.upload{flex-direction:column;color:var(--cream-dim);font-size:11px;text-align:center;gap:4px}
 .dz.upload svg{width:22px;height:22px}
 /* diseño subido: fotos enmarcadas en forma (redondeada/círculo/corazón) */

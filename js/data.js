@@ -3,8 +3,8 @@
    Si Supabase está configurado, usa la base real.
    Si no, devuelve datos DEMO para que el sitio se vea andando.
 
-   Categorías canónicas (deben coincidir con el panel admin):
-     remeras | gorras | tazas | ceramicos | otros
+   Categorías básicas (fijas): remeras | gorras | tazas.
+   Lore suma las suyas desde el panel (tabla `categories`).
    ========================================================= */
 (function (global) {
   const cfg = global.LEA_CONFIG || {};
@@ -25,12 +25,10 @@
      Las 'fixed' son las básicas (no se borran). Lore suma las suyas desde el
      panel y se guardan en la tabla `categories` de Supabase. ---- */
   const CATEGORIES = [
-    { key: 'todos',     label: 'Todos',     fixed: true },
-    { key: 'remeras',   label: 'Remeras',   fixed: true },
-    { key: 'gorras',    label: 'Gorras',    fixed: true },
-    { key: 'tazas',     label: 'Tazas',     fixed: true },
-    { key: 'ceramicos', label: 'Cerámicos', fixed: true },
-    { key: 'otros',     label: 'Otros',     fixed: true },
+    { key: 'todos',   label: 'Todos',   fixed: true },
+    { key: 'remeras', label: 'Remeras', fixed: true },
+    { key: 'gorras',  label: 'Gorras',  fixed: true },
+    { key: 'tazas',   label: 'Tazas',   fixed: true },
   ];
   const catLabel = (k) => (CATEGORIES.find((c) => c.key === k) || {}).label || k;
   // key url-safe a partir del nombre ("Llaveros Premium" → "llaveros-premium")

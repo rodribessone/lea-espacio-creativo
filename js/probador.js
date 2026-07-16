@@ -9,8 +9,8 @@
     cIdx: 0,
     view: 'frente',      // prendas: vista visible (frente | espalda)
     zone: 'pecho',       // prendas: zona de estampado elegida
-    design: 'sol',
-    designName: 'Sol argentino',
+    design: 'pr',
+    designName: 'Patricio Rey',
     custom: null,        // dataURL ya procesado (fondo quitado / recortado)
     customType: null,    // 'sticker' (logo/dibujo) | 'photo' (foto real)
     lastCustom: null,    // último diseño subido (para volver a elegirlo sin re-subir)
@@ -164,21 +164,23 @@
     state.zone = z.key; state.view = z.view;
   }
 
-  /* ---- diseños de muestra ---- */
+  /* ---- diseños de muestra (PNG en assets/designs, ya limpios) ---- */
   const designs = {
-    sol: {
-      name: 'Sol argentino',
-      svg: `<svg viewBox="0 0 100 100"><g fill="#e7b248"><circle cx="50" cy="50" r="20"/>${Array.from({ length: 16 }).map((_, i) => { const a = i * 22.5 * Math.PI / 180; const x1 = 50 + Math.cos(a) * 24, y1 = 50 + Math.sin(a) * 24, x2 = 50 + Math.cos(a) * 40, y2 = 50 + Math.sin(a) * 40; return `<polygon points="${x1 - 3},${y1} ${x2},${y2} ${x1 + 3},${y1}"/>`; }).join('')}</g><circle cx="44" cy="46" r="2.4" fill="#1a1303"/><circle cx="56" cy="46" r="2.4" fill="#1a1303"/><path d="M43 56 q7 7 14 0" stroke="#1a1303" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
-    },
-    jdm: {
-      name: 'AE86 / JDM',
-      svg: `<svg viewBox="0 0 100 100"><rect x="14" y="44" width="72" height="20" rx="4" fill="#d9534f"/><path d="M24 44 L34 30 H62 L74 44 Z" fill="#e7b248"/><circle cx="32" cy="66" r="8" fill="#222" stroke="#f3f0ea" stroke-width="2"/><circle cx="70" cy="66" r="8" fill="#222" stroke="#f3f0ea" stroke-width="2"/><text x="50" y="56" font-size="11" font-weight="bold" fill="#1a1303" text-anchor="middle" font-family="Outfit">86</text></svg>`,
-    },
-    flor: {
-      name: 'Floral',
-      svg: `<svg viewBox="0 0 100 100"><g fill="#86b9d6">${Array.from({ length: 6 }).map((_, i) => { const a = i * 60 * Math.PI / 180; const x = 50 + Math.cos(a) * 16, y = 50 + Math.sin(a) * 16; return `<ellipse cx="${x}" cy="${y}" rx="9" ry="16" transform="rotate(${i * 60} ${x} ${y})"/>`; }).join('')}</g><circle cx="50" cy="50" r="10" fill="#e7b248"/></svg>`,
-    },
+    pr:         { name: 'Patricio Rey', img: 'assets/designs/pr.png' },
+    corazon:    { name: 'Corazón Redondos', img: 'assets/designs/corazon.png' },
+    river:      { name: 'River Plate', img: 'assets/designs/river.png' },
+    boca:       { name: 'Boca Juniors', img: 'assets/designs/boca.png' },
+    mate:       { name: 'Mate argentino', img: 'assets/designs/mate.png' },
+    messi:      { name: 'Messi', img: 'assets/designs/messi.png' },
+    arg:        { name: 'Argentina campeón', img: 'assets/designs/arg.png' },
+    bob:        { name: 'Bob Esponja', img: 'assets/designs/bob.png' },
+    heisenberg: { name: 'Heisenberg', img: 'assets/designs/heisenberg.png' },
+    vibes:      { name: 'Good Vibes', img: 'assets/designs/vibes.png' },
+    jordan:     { name: 'Jordan', img: 'assets/designs/jordan.png' },
+    sillas:     { name: 'Sillas de plástico', img: 'assets/designs/sillas.png' },
   };
+  // cada preset puede ser una imagen (img) o un SVG embebido (svg)
+  const designHTML = (d) => (d.img ? `<img src="${d.img}" alt="${esc(d.name)}">` : d.svg);
 
   function isLight(hex) {
     const c = (hex || '').replace('#', '');
@@ -195,7 +197,7 @@
       }
       return `<img src="${state.custom}" alt="diseño">`;
     }
-    return designs[state.design].svg;
+    return designHTML(designs[state.design]);
   }
 
   /* =========================================================
@@ -552,7 +554,7 @@
   function buildDesigns() {
     const row = document.getElementById('designRow');
     const items = Object.entries(designs).map(([k, d], i) =>
-      `<div class="dz ${i === 0 ? 'active' : ''}" data-key="${k}" data-name="${d.name}" title="${d.name}">${d.svg}</div>`).join('');
+      `<div class="dz ${i === 0 ? 'active' : ''}" data-key="${k}" data-name="${d.name}" title="${d.name}">${designHTML(d)}</div>`).join('');
     const upload = `<div class="dz upload" id="dzUpload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Subí el tuyo</div>`;
     row.innerHTML = upload + items; // subir el tuyo, primero — es lo que más se usa
 
