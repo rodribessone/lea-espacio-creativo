@@ -9,6 +9,7 @@
 (function (global) {
   const cfg = global.LEA_CONFIG || {};
   const BUCKET = 'works';
+  const DESIGN_BUCKET = 'designs';
 
   const isPlaceholder = (v) => !v || /^TU_/.test(v);
   const CONFIGURED =
@@ -31,6 +32,18 @@
     { key: 'tazas',   label: 'Tazas',   fixed: true },
   ];
   const catLabel = (k) => (CATEGORIES.find((c) => c.key === k) || {}).label || k;
+  /* ---- categorías de DISEÑOS del probador (fútbol, series…) ----
+     Las 'fixed' vienen en el código; Lore suma las suyas desde el panel. */
+  const DESIGN_CATEGORIES = [
+    { key: 'todos',     label: 'Todos',     fixed: true },
+    { key: 'futbol',    label: 'Fútbol',    fixed: true },
+    { key: 'argentina', label: 'Argentina', fixed: true },
+    { key: 'series',    label: 'Series',    fixed: true },
+    { key: 'musica',    label: 'Música',    fixed: true },
+    { key: 'varios',    label: 'Varios',    fixed: true },
+  ];
+  const designCatLabel = (k) => (DESIGN_CATEGORIES.find((c) => c.key === k) || {}).label || k;
+
   // key url-safe a partir del nombre ("Llaveros Premium" → "llaveros-premium")
   const slug = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
@@ -157,6 +170,64 @@
       const { error } = await sb.from('categories').delete().eq('key', cat.key);
       if (error) throw error;
       await this.loadCategories();
+    },
+
+    /* ---- DISEÑOS del probador (los que sube Lore) ---- */
+    designCategories: DESIGN_CATEGORIES,
+    designCatLabel,
+
+    async loadDesignCategories() {
+      if (!CONFIGURED) return DESIGN_CATEGORIES;
+      const { data, error } = await sb.from('design_categories').select('*').order('created_at', { ascending: true });
+      if (error) { console.error('[LEA] loadDesignCategories', error); return DESIGN_CATEGORIES; }
+      for (let i = DESIGN_CATEGORIES.length - 1; i >= 0; i--) if (!DESIGN_CATEGORIES[i].fixed) DESIGN_CATEGORIES.splice(i, 1);
+      data.forEach((c) => { if (!DESIGN_CATEGORIES.some((x) => x.key === c.key)) DESIGN_CATEGORIES.push({ key: c.key, label: c.label, id: c.id }); });
+      return DESIGN_CATEGORIES;
+    },
+    async addDesignCategory(label) {
+      if (!CONFIGURED) throw new Error('Supabase no configurado');
+      const clean = (label || '').trim();
+      if (!clean) throw new Error('Poné un nombre.');
+      const key = slug(clean);
+      if (!key) throw new Error('Nombre inválido.');
+      if (DESIGN_CATEGORIES.some((c) => c.key === key)) throw new Error('Esa categoría ya existe.');
+      const { error } = await sb.from('design_categories').insert({ key, label: clean });
+      if (error) throw error;
+      await this.loadDesignCategories();
+    },
+    async deleteDesignCategory(cat) {
+      if (!CONFIGURED) throw new Error('Supabase no configurado');
+      if (cat.fixed) throw new Error('Las categorías básicas no se borran.');
+      const { error } = await sb.from('design_categories').delete().eq('key', cat.key);
+      if (error) throw error;
+      await this.loadDesignCategories();
+    },
+
+    /* Diseños subidos. Devuelve [] si no hay Supabase (quedan los del código). */
+    async listDesigns() {
+      if (!CONFIGURED) return [];
+      const { data, error } = await sb.from('designs').select('*').order('created_at', { ascending: false });
+      if (error) { console.error('[LEA] listDesigns', error); return []; }
+      return data.map((d) => ({ ...d, url: sb.storage.from(DESIGN_BUCKET).getPublicUrl(d.image_path).data.publicUrl }));
+    },
+    async uploadDesign(file, { name, category }) {
+      if (!CONFIGURED) throw new Error('Supabase no configurado');
+      const safeCat = (category || 'varios').toLowerCase();
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+      const path = `${safeCat}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const up = await sb.storage.from(DESIGN_BUCKET).upload(path, file, {
+        cacheControl: '3600', upsert: false, contentType: file.type || undefined,
+      });
+      if (up.error) throw up.error;
+      const { error } = await sb.from('designs')
+        .insert({ name: (name || '').trim() || 'Diseño', category: safeCat, image_path: path });
+      if (error) throw error;
+    },
+    async deleteDesign(d) {
+      if (!CONFIGURED) throw new Error('Supabase no configurado');
+      if (d.image_path) await sb.storage.from(DESIGN_BUCKET).remove([d.image_path]);
+      const { error } = await sb.from('designs').delete().eq('id', d.id);
+      if (error) throw error;
     },
 
     /* ---- auth (solo panel) ---- */

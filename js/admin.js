@@ -20,7 +20,7 @@
   /* ---------- AUTH ---------- */
   async function refresh() {
     const user = await LEA.currentUser();
-    if (user) { show('panel'); await setupCategories(); loadGrid(); }
+    if (user) { show('panel'); await setupCategories(); await setupDesigns(); loadGrid(); }
     else { show('login'); }
   }
 
@@ -156,10 +156,10 @@
   // traduce el error crudo de Supabase a algo accionable
   function catError(e) {
     const m = (e && e.message) || '';
-    if (/schema cache|does not exist|Could not find the table/i.test(m)) {
-      return 'Falta crear la tabla <b>categories</b> en Supabase. Corré el bloque 4 de <b>db/setup.sql</b> en el SQL Editor.';
+    if (/schema cache|does not exist|Could not find the table|Bucket not found/i.test(m)) {
+      return 'Falta crear las tablas/bucket en Supabase. Corré <b>db/setup.sql</b> completo en el SQL Editor.';
     }
-    return m || 'No se pudo agregar la categoría.';
+    return m || 'No se pudo completar la acción.';
   }
 
   $('addCatBtn').addEventListener('click', async () => {
@@ -177,6 +177,140 @@
     } finally { btn.disabled = false; }
   });
   $('newCatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('addCatBtn').click(); } });
+
+  /* ---------- DISEÑOS DEL PROBADOR ---------- */
+  // Los diseños se achican MANTENIENDO PNG: pasarlos a JPEG mataría la
+  // transparencia y quedarían con un rectángulo blanco sobre el producto.
+  function resizeKeepAlpha(file, maxSide = 1200) {
+    return new Promise((resolve) => {
+      if (!/^image\//i.test(file.type)) return resolve(file);
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        if (k === 1 && file.size < 900 * 1024) return resolve(file);
+        const w = Math.max(1, Math.round(img.naturalWidth * k));
+        const h = Math.max(1, Math.round(img.naturalHeight * k));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        cv.toBlob((b) => {
+          if (!b) return resolve(file);
+          const name = (file.name.replace(/\.[^.]+$/, '') || 'diseno') + '.png';
+          resolve(new File([b], name, { type: 'image/png' }));
+        }, 'image/png');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+
+  let designFilePicked = null;
+  const dzD = $('dzDesign'), designFileIn = $('designFile');
+  dzD.addEventListener('click', () => designFileIn.click());
+  dzD.addEventListener('dragover', (e) => { e.preventDefault(); dzD.classList.add('drag'); });
+  dzD.addEventListener('dragleave', () => dzD.classList.remove('drag'));
+  dzD.addEventListener('drop', (e) => {
+    e.preventDefault(); dzD.classList.remove('drag');
+    if (e.dataTransfer.files[0]) setDesignFile(e.dataTransfer.files[0]);
+  });
+  designFileIn.addEventListener('change', (e) => { if (e.target.files[0]) setDesignFile(e.target.files[0]); });
+
+  function setDesignFile(f) {
+    if (!f.type.startsWith('image/')) { alertBox($('designAlert'), 'err', 'Elegí un archivo de imagen.'); return; }
+    designFilePicked = f;
+    const r = new FileReader();
+    r.onload = (ev) => { $('dzDesignText').innerHTML = `<img src="${ev.target.result}" alt=""><div class="muted">${f.name}</div>`; };
+    r.readAsDataURL(f);
+    if (!$('designName').value.trim()) $('designName').value = f.name.replace(/\.[^.]+$/, '').slice(0, 40);
+  }
+
+  async function setupDesigns() {
+    try { await LEA.loadDesignCategories(); } catch (e) { console.error(e); }
+    populateDesignCats();
+    renderDesignCatList();
+    loadDesignGrid();
+  }
+  function designCatOptions() {
+    return LEA.designCategories.filter((c) => c.key !== 'todos')
+      .map((c) => `<option value="${c.key}">${c.label}</option>`).join('');
+  }
+  function populateDesignCats() {
+    const s = $('designCategory'); if (s) s.innerHTML = designCatOptions();
+  }
+  function renderDesignCatList() {
+    const box = $('designCatList'); if (!box) return;
+    box.innerHTML = LEA.designCategories.filter((c) => c.key !== 'todos').map((c) =>
+      `<span class="cat-chip${c.fixed ? ' fixed' : ''}">${c.label}` +
+      (c.fixed ? '' : ` <button class="cat-del" data-key="${c.key}" title="Borrar">×</button>`) + `</span>`).join('');
+    box.querySelectorAll('.cat-del').forEach((b) => b.addEventListener('click', async () => {
+      const cat = LEA.designCategories.find((c) => c.key === b.dataset.key);
+      if (!cat || !confirm(`¿Borrar la categoría "${cat.label}"?`)) return;
+      try { await LEA.deleteDesignCategory(cat); populateDesignCats(); renderDesignCatList(); alertBox($('designCatAlert'), '', ''); }
+      catch (e) { alertBox($('designCatAlert'), 'err', catError(e)); }
+    }));
+  }
+  $('addDesignCatBtn').addEventListener('click', async () => {
+    const inp = $('newDesignCatInput'); const label = inp.value.trim();
+    if (!label) { inp.focus(); return; }
+    const btn = $('addDesignCatBtn'); btn.disabled = true;
+    alertBox($('designCatAlert'), '', '');
+    try {
+      await LEA.addDesignCategory(label);
+      inp.value = ''; populateDesignCats(); renderDesignCatList();
+      alertBox($('designCatAlert'), 'ok', `Categoría “${label}” agregada. ✨`);
+    } catch (e) { alertBox($('designCatAlert'), 'err', catError(e)); }
+    finally { btn.disabled = false; }
+  });
+  $('newDesignCatInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('addDesignCatBtn').click(); }
+  });
+
+  $('designForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!designFilePicked) { alertBox($('designAlert'), 'err', 'Primero elegí un diseño.'); return; }
+    const btn = $('designBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Subiendo…';
+    alertBox($('designAlert'), '', '');
+    try {
+      const f = await resizeKeepAlpha(designFilePicked);
+      await LEA.uploadDesign(f, { name: $('designName').value, category: $('designCategory').value });
+      designFilePicked = null;
+      $('designForm').reset();
+      $('dzDesignText').innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin:0 auto 8px"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Tocá para elegir el diseño (PNG)';
+      populateDesignCats();
+      alertBox($('designAlert'), 'ok', '¡Listo! Ya está en el probador. ✨');
+      loadDesignGrid();
+    } catch (err) {
+      console.error(err);
+      alertBox($('designAlert'), 'err', catError(err));
+    } finally { btn.disabled = false; btn.textContent = 'Subir diseño'; }
+  });
+
+  async function loadDesignGrid() {
+    const grid = $('designGrid'); if (!grid) return;
+    grid.innerHTML = '<p class="muted">Cargando…</p>';
+    let list = [];
+    try { list = await LEA.listDesigns(); } catch (e) { console.error(e); }
+    if (!list.length) { grid.innerHTML = '<p class="muted">Todavía no subiste diseños propios.</p>'; return; }
+    grid.innerHTML = list.map((d) => `
+      <div class="athumb" data-id="${d.id}">
+        <img src="${d.url}" alt="${d.name}">
+        <div class="athumb-cat">${LEA.designCatLabel(d.category)} · ${d.name}</div>
+        <div class="athumb-bar">
+          <span></span>
+          <button class="del" title="Borrar">🗑</button>
+        </div>
+      </div>`).join('');
+    grid.querySelectorAll('.athumb').forEach((node) => {
+      const d = list.find((x) => x.id === node.dataset.id);
+      node.querySelector('.del').addEventListener('click', async () => {
+        if (!confirm(`¿Borrar el diseño "${d.name}"?`)) return;
+        try { await LEA.deleteDesign(d); node.remove(); }
+        catch (e) { alertBox($('designAlert'), 'err', 'No se pudo borrar.'); }
+      });
+    });
+  }
 
   /* ---------- EDITAR (modal) ---------- */
   const editModal = $('editModal');

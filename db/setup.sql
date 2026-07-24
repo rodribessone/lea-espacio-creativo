@@ -88,6 +88,79 @@ create policy "categories_auth_delete"
   on public.categories for delete
   to authenticated using (true);
 
+-- 5) Diseños del probador ----------------------------------
+-- Los 12 diseños base viven en el código (assets/designs);
+-- acá se guardan los que sube Lore desde el panel.
+create table if not exists public.designs (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null,
+  category   text not null default 'varios',
+  image_path text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.designs enable row level security;
+
+drop policy if exists "designs_public_read" on public.designs;
+create policy "designs_public_read"
+  on public.designs for select
+  using (true);
+
+drop policy if exists "designs_auth_insert" on public.designs;
+create policy "designs_auth_insert"
+  on public.designs for insert
+  to authenticated with check (true);
+
+drop policy if exists "designs_auth_delete" on public.designs;
+create policy "designs_auth_delete"
+  on public.designs for delete
+  to authenticated using (true);
+
+-- 6) Categorías de diseños (fútbol, argentina, series…) -----
+create table if not exists public.design_categories (
+  id         uuid primary key default gen_random_uuid(),
+  key        text not null unique,
+  label      text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.design_categories enable row level security;
+
+drop policy if exists "design_categories_public_read" on public.design_categories;
+create policy "design_categories_public_read"
+  on public.design_categories for select
+  using (true);
+
+drop policy if exists "design_categories_auth_insert" on public.design_categories;
+create policy "design_categories_auth_insert"
+  on public.design_categories for insert
+  to authenticated with check (true);
+
+drop policy if exists "design_categories_auth_delete" on public.design_categories;
+create policy "design_categories_auth_delete"
+  on public.design_categories for delete
+  to authenticated using (true);
+
+-- 7) Storage: bucket público "designs" ----------------------
+insert into storage.buckets (id, name, public)
+values ('designs', 'designs', true)
+on conflict (id) do nothing;
+
+drop policy if exists "designs_storage_read" on storage.objects;
+create policy "designs_storage_read"
+  on storage.objects for select
+  using (bucket_id = 'designs');
+
+drop policy if exists "designs_storage_insert" on storage.objects;
+create policy "designs_storage_insert"
+  on storage.objects for insert
+  to authenticated with check (bucket_id = 'designs');
+
+drop policy if exists "designs_storage_delete" on storage.objects;
+create policy "designs_storage_delete"
+  on storage.objects for delete
+  to authenticated using (bucket_id = 'designs');
+
 -- =========================================================
 -- Después de correr esto:
 --  • Authentication → Users → Add user  (creá el mail+clave de Lore)

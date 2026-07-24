@@ -98,6 +98,47 @@
     <div id="catList" class="cat-list"></div>
   </div>
 
+  <!-- DISEÑOS DEL PROBADOR -->
+  <div class="card" style="margin-bottom:24px">
+    <h3 class="serif" style="font-size:19px;margin-bottom:4px">Diseños del probador</h3>
+    <p class="muted" style="margin-bottom:16px">Subí diseños para que la gente los pruebe. Ideal: PNG con fondo transparente.</p>
+
+    <form id="designForm">
+      <div class="dropzone" id="dzDesign" style="min-height:120px">
+        <div id="dzDesignText">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin:0 auto 8px"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+          Tocá para elegir el diseño (PNG)
+        </div>
+        <input type="file" id="designFile" accept="image/*" hidden>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label>Nombre</label>
+        <input class="input" type="text" id="designName" placeholder="Ej: Escudo Racing" maxlength="40">
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <select id="designCategory"></select>
+      </div>
+      <div id="designAlert"></div>
+      <button class="btn btn-sun" type="submit" id="designBtn" style="width:100%;justify-content:center">Subir diseño</button>
+    </form>
+
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+      <p class="muted" style="margin-bottom:12px">Categorías de diseños (las básicas no se borran).</p>
+      <div style="display:flex;gap:10px;margin-bottom:14px">
+        <input class="input" type="text" id="newDesignCatInput" placeholder="Ej: Autos" style="flex:1" maxlength="30">
+        <button class="btn btn-ghost" type="button" id="addDesignCatBtn">Agregar</button>
+      </div>
+      <div id="designCatAlert"></div>
+      <div id="designCatList" class="cat-list"></div>
+    </div>
+
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+      <p class="muted" style="margin-bottom:12px">Diseños cargados</p>
+      <div class="admin-grid" id="designGrid"></div>
+    </div>
+  </div>
+
   <!-- LISTA -->
   <div class="card">
     <h3 class="serif" style="font-size:19px;margin-bottom:4px">Trabajos cargados</h3>

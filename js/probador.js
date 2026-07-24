@@ -11,6 +11,7 @@
     zone: 'pecho',       // prendas: zona de estampado elegida
     design: 'pr',
     designName: 'Patricio Rey',
+    designCat: 'todos',  // filtro de categoría de diseños
     custom: null,        // dataURL ya procesado (fondo quitado / recortado)
     customType: null,    // 'sticker' (logo/dibujo) | 'photo' (foto real)
     lastCustom: null,    // último diseño subido (para volver a elegirlo sin re-subir)
@@ -166,18 +167,18 @@
 
   /* ---- diseños de muestra (PNG en assets/designs, ya limpios) ---- */
   const designs = {
-    pr:         { name: 'Patricio Rey', img: 'assets/designs/pr.png' },
-    corazon:    { name: 'Corazón Redondos', img: 'assets/designs/corazon.png' },
-    river:      { name: 'River Plate', img: 'assets/designs/river.png' },
-    boca:       { name: 'Boca Juniors', img: 'assets/designs/boca.png' },
-    mate:       { name: 'Mate argentino', img: 'assets/designs/mate.png' },
-    messi:      { name: 'Messi', img: 'assets/designs/messi.png' },
-    arg:        { name: 'Argentina campeón', img: 'assets/designs/arg.png' },
-    bob:        { name: 'Bob Esponja', img: 'assets/designs/bob.png' },
-    heisenberg: { name: 'Heisenberg', img: 'assets/designs/heisenberg.png' },
-    vibes:      { name: 'Good Vibes', img: 'assets/designs/vibes.png' },
-    jordan:     { name: 'Jordan', img: 'assets/designs/jordan.png' },
-    sillas:     { name: 'Sillas de plástico', img: 'assets/designs/sillas.png' },
+    pr:         { name: 'Patricio Rey', img: 'assets/designs/pr.png', cat: 'musica' },
+    corazon:    { name: 'Corazón Redondos', img: 'assets/designs/corazon.png', cat: 'musica' },
+    river:      { name: 'River Plate', img: 'assets/designs/river.png', cat: 'futbol' },
+    boca:       { name: 'Boca Juniors', img: 'assets/designs/boca.png', cat: 'futbol' },
+    messi:      { name: 'Messi', img: 'assets/designs/messi.png', cat: 'futbol' },
+    arg:        { name: 'Argentina campeón', img: 'assets/designs/arg.png', cat: 'argentina' },
+    mate:       { name: 'Mate argentino', img: 'assets/designs/mate.png', cat: 'argentina' },
+    bob:        { name: 'Bob Esponja', img: 'assets/designs/bob.png', cat: 'series' },
+    heisenberg: { name: 'Heisenberg', img: 'assets/designs/heisenberg.png', cat: 'series' },
+    jordan:     { name: 'Jordan', img: 'assets/designs/jordan.png', cat: 'varios' },
+    vibes:      { name: 'Good Vibes', img: 'assets/designs/vibes.png', cat: 'varios' },
+    sillas:     { name: 'Sillas de plástico', img: 'assets/designs/sillas.png', cat: 'varios' },
   };
   // cada preset puede ser una imagen (img) o un SVG embebido (svg)
   const designHTML = (d) => (d.img ? `<img src="${d.img}" alt="${esc(d.name)}">` : d.svg);
@@ -551,45 +552,55 @@
     }));
   }
 
-  function buildDesigns() {
-    const row = document.getElementById('designRow');
-    const items = Object.entries(designs).map(([k, d], i) =>
-      `<div class="dz ${i === 0 ? 'active' : ''}" data-key="${k}" data-name="${d.name}" title="${d.name}">${designHTML(d)}</div>`).join('');
-    const upload = `<div class="dz upload" id="dzUpload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Subí el tuyo</div>`;
-    row.innerHTML = upload + items; // subir el tuyo, primero — es lo que más se usa
+  const freshAdj = () => ({ circle: { x: 0, y: 0, z: 1 }, heart: { x: 0, y: 0, z: 1 } });
+  // refresca las miniaturas de forma (círculo/corazón) con la foto del cliente
+  function refreshShapeThumbs(data) {
+    document.querySelectorAll('#shapeRow .sthumb').forEach((x) => x.classList.toggle('active', x.dataset.shape === state.photoShape));
+    document.querySelectorAll('#shapeRow .sthumb img').forEach((im) => { im.src = data; });
+  }
+  // aplica un diseño subido (fresh = recién subido: encuadre nuevo)
+  function applyCustom(lc, fresh) {
+    state.custom = lc.data; state.customType = lc.type;
+    if (fresh) { state.photoShape = 'full'; state.designScale = 0.6; state.maskAdj = freshAdj(); }
+    else {
+      state.photoShape = lc.shape || 'full';
+      state.designScale = lc.scale || 0.6;
+      state.maskAdj = lc.maskAdj ? JSON.parse(JSON.stringify(lc.maskAdj)) : freshAdj();
+    }
+    const sz = document.getElementById('sizeIn'); if (sz) sz.value = state.designScale;
+    refreshShapeThumbs(lc.data);
+    document.querySelectorAll('#designRow .dz').forEach((s) => s.classList.remove('active'));
+    const cd = document.getElementById('customDz'); if (cd) cd.classList.add('active');
+    updateControlRows(); renderCanvas(); renderMsg();
+  }
+  // miniatura persistente de "tu diseño" (para volver a elegirlo sin re-subir)
+  function ensureCustomChip() {
+    let cd = document.getElementById('customDz');
+    if (!cd) {
+      cd = document.createElement('div');
+      cd.className = 'dz customdz'; cd.id = 'customDz'; cd.title = 'Tu diseño';
+      document.getElementById('dzUpload').insertAdjacentElement('afterend', cd);
+      cd.addEventListener('click', () => { if (state.lastCustom) applyCustom(state.lastCustom, false); });
+    }
+    cd.innerHTML = `<img src="${state.lastCustom.data}" alt="tu diseño" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`;
+    if (state.custom) cd.classList.add('active');
+  }
 
-    const freshAdj = () => ({ circle: { x: 0, y: 0, z: 1 }, heart: { x: 0, y: 0, z: 1 } });
-    // refresca las miniaturas de forma (círculo/corazón) con la foto del cliente
-    function refreshShapeThumbs(data) {
-      document.querySelectorAll('#shapeRow .sthumb').forEach((x) => x.classList.toggle('active', x.dataset.shape === state.photoShape));
-      document.querySelectorAll('#shapeRow .sthumb img').forEach((im) => { im.src = data; });
-    }
-    // aplica un diseño subido (fresh = recién subido: encuadre nuevo)
-    function applyCustom(lc, fresh) {
-      state.custom = lc.data; state.customType = lc.type;
-      if (fresh) { state.photoShape = 'full'; state.designScale = 0.6; state.maskAdj = freshAdj(); }
-      else {
-        state.photoShape = lc.shape || 'full';
-        state.designScale = lc.scale || 0.6;
-        state.maskAdj = lc.maskAdj ? JSON.parse(JSON.stringify(lc.maskAdj)) : freshAdj();
-      }
-      const sz = document.getElementById('sizeIn'); if (sz) sz.value = state.designScale;
-      refreshShapeThumbs(lc.data);
-      row.querySelectorAll('.dz').forEach((s) => s.classList.remove('active'));
-      const cd = document.getElementById('customDz'); if (cd) cd.classList.add('active');
-      updateControlRows(); renderCanvas(); renderMsg();
-    }
-    // miniatura persistente de "tu diseño" (para volver a elegirlo sin re-subir)
-    function ensureCustomChip() {
-      let cd = document.getElementById('customDz');
-      if (!cd) {
-        cd = document.createElement('div');
-        cd.className = 'dz customdz'; cd.id = 'customDz'; cd.title = 'Tu diseño';
-        document.getElementById('dzUpload').insertAdjacentElement('afterend', cd);
-        cd.addEventListener('click', () => { if (state.lastCustom) applyCustom(state.lastCustom, false); });
-      }
-      cd.innerHTML = `<img src="${state.lastCustom.data}" alt="tu diseño" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`;
-    }
+  /* diseños visibles según la categoría elegida */
+  function designEntries() {
+    return Object.entries(designs).filter(([, d]) =>
+      state.designCat === 'todos' || (d.cat || 'varios') === state.designCat);
+  }
+
+  /* la tira se re-dibuja al cambiar de categoría o al llegar los de Lore */
+  function renderDesignStrip() {
+    const row = document.getElementById('designRow');
+    if (!row) return;
+    const upload = `<div class="dz upload" id="dzUpload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Subí el tuyo</div>`;
+    const items = designEntries().map(([k, d]) =>
+      `<div class="dz ${!state.custom && k === state.design ? 'active' : ''}" data-key="${k}" data-name="${esc(d.name)}" title="${esc(d.name)}">${designHTML(d)}</div>`).join('');
+    row.innerHTML = upload + items; // subir el tuyo, primero — es lo que más se usa
+    if (state.lastCustom) ensureCustomChip();
 
     row.querySelectorAll('.dz[data-key]').forEach((el) => el.addEventListener('click', () => {
       // al pasar a un preset, guardo el encuadre del diseño subido para poder volver
@@ -608,6 +619,43 @@
       renderCanvas(); renderMsg();
     }));
     document.getElementById('dzUpload').addEventListener('click', () => document.getElementById('fileIn').click());
+  }
+
+  /* chips de categoría (solo las que tienen algún diseño) */
+  function buildDesignCats() {
+    const row = document.getElementById('designCatRow');
+    if (!row) return;
+    const cats = (window.LEA && LEA.designCategories) || [{ key: 'todos', label: 'Todos' }];
+    const used = new Set(Object.values(designs).map((d) => d.cat || 'varios'));
+    row.innerHTML = cats.filter((c) => c.key === 'todos' || used.has(c.key))
+      .map((c) => `<button class="chip mini ${c.key === state.designCat ? 'active' : ''}" data-cat="${c.key}">${esc(c.label)}</button>`).join('');
+    row.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
+      state.designCat = b.dataset.cat;
+      row.querySelectorAll('.chip').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      renderDesignStrip();
+      const dr = document.getElementById('designRow'); if (dr) dr.scrollLeft = 0;
+    }));
+  }
+
+  /* suma los diseños que subió Lore a los que vienen en el código */
+  async function loadRemoteDesigns() {
+    if (!window.LEA || !LEA.listDesigns) return;
+    try {
+      await LEA.loadDesignCategories();
+      const list = await LEA.listDesigns();
+      list.forEach((d) => {
+        designs['db-' + d.id] = { name: d.name, img: d.url, cat: d.category || 'varios' };
+      });
+    } catch (e) { /* si falla, quedan los del código */ }
+    buildDesignCats();
+    renderDesignStrip();
+  }
+
+  function buildDesigns() {
+    renderDesignStrip();
+    buildDesignCats();
+    loadRemoteDesigns();
     document.getElementById('fileIn').addEventListener('change', (e) => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();

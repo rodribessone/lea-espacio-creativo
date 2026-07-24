@@ -256,6 +256,14 @@ section{position:relative}
 .sw{width:38px;height:38px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s;display:grid;place-items:center;font-size:15px;line-height:1;user-select:none}
 .sw:hover{transform:scale(1.08)}
 .sw.active{border-color:var(--sun)}
+/* chips de categoría de diseños: también deslizables, más chicos */
+.design-cats{
+  display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;
+  padding-bottom:8px;margin-bottom:2px;scrollbar-width:none;
+}
+.design-cats::-webkit-scrollbar{display:none}
+.chip.mini{flex:0 0 auto;padding:5px 13px;font-size:12.5px}
+
 /* tira deslizable: se desliza al costado en vez de crecer para abajo.
    El tile de al lado asoma para que se note que hay más. */
 .designs{
@@ -463,6 +471,15 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--cream-dim);fo
 .foot-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
 .foot-in a{color:var(--cream-dim);text-decoration:none}
 .foot-in a:hover{color:var(--sun)}
+/* crédito del desarrollador */
+.foot-dev{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+.foot-dev p{font-size:12.5px;color:var(--cream-dim)}
+.foot-dev a{color:var(--cream);font-weight:600;text-decoration:none;transition:color .2s}
+.foot-dev a:hover{color:var(--sun)}
+.foot-dev .heart{color:#e0574f;display:inline-block;animation:beat 1.8s ease-in-out infinite}
+.foot-dev .foot-copy{margin-top:5px;font-size:11px;opacity:.6}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.foot-dev .heart{animation:none}}
 
 /* =========================================================
    PANEL ADMIN

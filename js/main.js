@@ -183,6 +183,12 @@
     items.forEach((el) => io.observe(el));
   }
 
+  /* ---------- AÑO DEL FOOTER ---------- */
+  (function footYear() {
+    const el = document.getElementById('footYear');
+    if (el) el.textContent = new Date().getFullYear();
+  })();
+
   /* ---------- INIT ---------- */
   heroCarousel();
   (async () => {
