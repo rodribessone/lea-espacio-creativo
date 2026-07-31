@@ -47,6 +47,11 @@
   // key url-safe a partir del nombre ("Llaveros Premium" → "llaveros-premium")
   const slug = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  // clave de día en hora LOCAL ("2026-07-16"), para agrupar visitas sin líos de zona
+  const dayKey = (d) => {
+    const x = new Date(d);
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  };
 
   /* ---- placeholder SVG para modo demo ---- */
   function ph(label, c1, c2) {
@@ -228,6 +233,34 @@
       if (d.image_path) await sb.storage.from(DESIGN_BUCKET).remove([d.image_path]);
       const { error } = await sb.from('designs').delete().eq('id', d.id);
       if (error) throw error;
+    },
+
+    /* ---- VISITAS (contador semanal del panel) ---- */
+    // Registra una visita, deduplicada por día y navegador (cuenta personas,
+    // no recargas). Fire-and-forget: nunca frena la carga de la página.
+    async trackVisit() {
+      if (!CONFIGURED) return;
+      try {
+        const key = 'lea_visit_' + dayKey(new Date());
+        if (localStorage.getItem(key)) return;
+        const { error } = await sb.from('visits').insert({});
+        if (!error) localStorage.setItem(key, '1');
+      } catch (e) { /* noop */ }
+    },
+    // Total y desglose por día de los últimos 7 días (hora local).
+    async weekVisits() {
+      if (!CONFIGURED) return { total: 0, byDay: [] };
+      const since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 6);
+      const { data, error } = await sb.from('visits').select('created_at').gte('created_at', since.toISOString());
+      if (error) { console.error('[LEA] weekVisits', error); throw error; }
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+        days.push({ date: d, key: dayKey(d), count: 0 });
+      }
+      const idx = {}; days.forEach((d, i) => { idx[d.key] = i; });
+      data.forEach((r) => { const k = dayKey(new Date(r.created_at)); if (k in idx) days[idx[k]].count++; });
+      return { total: data.length, byDay: days };
     },
 
     /* ---- auth (solo panel) ---- */

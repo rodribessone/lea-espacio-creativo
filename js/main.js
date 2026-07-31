@@ -189,6 +189,9 @@
     if (el) el.textContent = new Date().getFullYear();
   })();
 
+  /* ---------- CONTADOR DE VISITAS (para el panel de Lore) ---------- */
+  if (window.LEA && LEA.trackVisit) LEA.trackVisit();
+
   /* ---------- INIT ---------- */
   heroCarousel();
   (async () => {

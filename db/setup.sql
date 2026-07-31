@@ -161,6 +161,27 @@ create policy "designs_storage_delete"
   on storage.objects for delete
   to authenticated using (bucket_id = 'designs');
 
+-- 8) Visitas (contador semanal del panel) ------------------
+-- Cada visita al sitio inserta una fila (deduplicada por día en el navegador).
+create table if not exists public.visits (
+  id         uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now()
+);
+
+alter table public.visits enable row level security;
+
+-- Cualquiera (visitante anónimo) puede registrar su visita
+drop policy if exists "visits_anon_insert" on public.visits;
+create policy "visits_anon_insert"
+  on public.visits for insert
+  to anon, authenticated with check (true);
+
+-- Solo Lore (logueada) ve el conteo
+drop policy if exists "visits_auth_read" on public.visits;
+create policy "visits_auth_read"
+  on public.visits for select
+  to authenticated using (true);
+
 -- =========================================================
 -- Después de correr esto:
 --  • Authentication → Users → Add user  (creá el mail+clave de Lore)

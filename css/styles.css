@@ -512,6 +512,14 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--cream-dim);fo
 .athumb .edit{cursor:pointer;color:var(--cream-dim);background:none;border:none;font-size:14px;line-height:1}
 .athumb .del{cursor:pointer;color:#e07a6b;background:none;border:none;font-size:15px}
 .athumb .athumb-cat{position:absolute;inset:0 0 auto 0;padding:6px 9px;font-size:11px;color:var(--cream);background:linear-gradient(180deg,rgba(12,11,10,.92),transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* contador de visitas */
+.stat-big{font-family:'Fraunces',serif;font-size:42px;line-height:1;color:var(--sun);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.stat-big small{font-family:'Outfit',sans-serif;font-size:12px;color:var(--cream-dim);font-weight:400}
+.stat-bars{display:flex;align-items:flex-end;gap:8px;height:84px;margin-top:20px}
+.stat-bars .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.stat-bars .bar i{width:100%;max-width:36px;min-height:3px;background:linear-gradient(180deg,var(--sun),var(--sun-deep));border-radius:6px 6px 0 0;transition:height .5s cubic-bezier(.2,.7,.3,1)}
+.stat-bars .bar b{font-size:11px;color:var(--cream);font-weight:600}
+.stat-bars .bar span{font-size:10px;letter-spacing:.05em;color:var(--cream-dim);text-transform:uppercase}
 .cat-list{display:flex;flex-wrap:wrap;gap:8px}
 .cat-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:100px;font-size:13px;color:var(--cream);background:rgba(244,239,227,.05);border:1px solid var(--line)}
 .cat-chip.fixed{color:var(--cream-dim);opacity:.75}

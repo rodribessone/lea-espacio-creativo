@@ -20,7 +20,7 @@
   /* ---------- AUTH ---------- */
   async function refresh() {
     const user = await LEA.currentUser();
-    if (user) { show('panel'); await setupCategories(); await setupDesigns(); loadGrid(); }
+    if (user) { show('panel'); loadStats(); await setupCategories(); await setupDesigns(); loadGrid(); }
     else { show('login'); }
   }
 
@@ -177,6 +177,25 @@
     } finally { btn.disabled = false; }
   });
   $('newCatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('addCatBtn').click(); } });
+
+  /* ---------- VISITAS ---------- */
+  async function loadStats() {
+    const totalEl = $('weekTotal'), bars = $('weekBars');
+    if (!totalEl || !bars) return;
+    try {
+      const { total, byDay } = await LEA.weekVisits();
+      totalEl.textContent = total;
+      const max = Math.max(1, ...byDay.map((d) => d.count));
+      const dn = ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'];
+      bars.innerHTML = byDay.map((d) => {
+        const h = Math.round((d.count / max) * 100);
+        return `<div class="bar"><b>${d.count}</b><i style="height:${h}%"></i><span>${dn[d.date.getDay()]}</span></div>`;
+      }).join('');
+    } catch (e) {
+      totalEl.textContent = '—';
+      bars.innerHTML = '<p class="muted" style="font-size:12px">Falta crear la tabla <b>visits</b> en Supabase (bloque 8 de <b>db/setup.sql</b>).</p>';
+    }
+  }
 
   /* ---------- DISEÑOS DEL PROBADOR ---------- */
   // Los diseños se achican MANTENIENDO PNG: pasarlos a JPEG mataría la
